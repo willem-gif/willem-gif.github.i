@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tracking Delivery Order – SISTA</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+      body {
+        background: #f6f7fb;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        color: #333;
+        margin: 0;
+        padding: 0;
+      }
+
+      header {
+        text-align: center;
+        padding: 25px 15px;
+        background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+        color: #fff;
+        border-bottom-left-radius: 20px;
+        border-bottom-right-radius: 20px;
+      }
+
+      header h1 {
+        margin: 10px 0 5px;
+        font-size: 28px;
+        font-weight: 700;
+      }
+
+      header .subtitle {
+        opacity: 0.9;
+        font-size: 15px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .btn-primary { background: #0077ff; color: #fff; }
+      .btn-primary:hover { background: #005fcc; }
+
+      .btn-secondary { background: #e2e2e2; color: #333; }
+      .btn-secondary:hover { background: #cacaca; }
+
+      .btn-sm { padding: 5px 10px; font-size: 13px; }
+
+      /* Container */
+      .tracking-container {
+        width: 95%;
+        max-width: 1100px;
+        margin: 25px auto;
+        padding-bottom: 50px;
+      }
+
+      .form-card, .tracking-table-container {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+      }
+
+      h2 { margin-bottom: 10px; color: #2c3e50; }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+      }
+
+      .form-field label { font-weight: 600; }
+
+      .form-field input, .form-field select {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+      }
+
+      .paket-detail {
+        background: #eef6ff;
+        padding: 15px;
+        margin-top: 15px;
+        border-left: 4px solid #0077ff;
+        border-radius: 6px;
+      }
+
+      .form-actions {
+        margin-top: 15px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      /* Table */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+
+      table thead {
+        background: #2e86de;
+        color: #fff;
+      }
+
+      table th, table td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #e6e6e6;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        opacity: 0.7;
+        font-size: 16px;
+      }
+
+      /* Modal */
+      .modal-tracking {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal-tracking-content {
+        background: #fff;
+        width: 90%; max-width: 500px;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        animation: fadeIn 0.2s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      .modal-tracking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .btn-close-modal {
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+      }
+
+      .timeline li {
+        margin-bottom: 10px;
+        list-style: none;
+        padding-left: 12px;
+        border-left: 2px solid #0077ff;
+      }
+
+      footer {
+        text-align: center;
+        padding: 12px;
+        margin-top: 20px;
+        background: #f0f0f0;
+        border-top: 1px solid #ddd;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <a href="index.html" class="btn btn-secondary">
+        <i class="fa-left-long fa-solid"></i> Kembali
+      </a>
+      <h1><i class="fa-solid fa-truck-fast"></i> Tracking Delivery Order</h1>
+      <p class="subtitle">Kelola dan lacak status pengiriman paket bahan ajar</p>
+    </header>
+
+    <!-- App Container -->
+    <div id="trackingApp" class="tracking-container" v-cloak>
+
+      <!-- Form Input DO -->
+      <div class="form-card">
+        <h2><i class="fa-solid fa-file-invoice"></i> Input Delivery Order Baru</h2>
+
+        <form @submit.prevent="simpanDO">
+          <div class="form-grid">
+
+            <div class="form-field">
+              <label>Nomor DO</label>
+              <input type="text" :value="nomorDO" disabled />
+            </div>
+
+            <div class="form-field">
+              <label>NIM <span style="color:red">*</span></label>
+              <input type="text" v-model="form.nim" placeholder="Masukkan NIM" required />
+            </div>
+
+            <div class="form-field">
+              <label>Nama Mahasiswa <span style="color:red">*</span></label>
+              <input type="text" v-model="form.nama" placeholder="Masukkan nama lengkap" required />
+            </div>
+
+            <div class="form-field">
+              <label>Ekspedisi <span style="color:red">*</span></label>
+              <select v-model="form.ekspedisi" required>
+                <option value="">-- Pilih Ekspedisi --</option>
+                <option v-for="eks in pengirimanList" :key="eks.kode" :value="eks.kode">{{ eks.nama }}</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Paket Bahan Ajar <span style="color:red">*</span></label>
+              <select v-model="form.paket" required>
+                <option value="">-- Pilih Paket --</option>
+                <option v-for="p in paket" :key="p.kode" :value="p.kode">{{ p.nama }}</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Tanggal Kirim <span style="color:red">*</span></label>
+              <input type="date" v-model="form.tanggalKirim" required />
+            </div>
+          </div>
+
+          <!-- Detail Paket -->
+          <div class="paket-detail" v-if="form.paket">
+            <h4><i class="fa-solid fa-box-open"></i> Detail Paket</h4>
+            <p><strong>Isi Paket:</strong> {{ selectedPaket.isi.join(', ') }}</p>
+            <p><strong>Total Harga:</strong> {{ formatRupiah(totalHarga) }}</p>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" @click="resetForm">
+              <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-paper-plane"></i> Simpan DO
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel DO -->
+      <div class="tracking-table-container">
+        <h2><i class="fa-solid fa-list-check"></i> Daftar Delivery Order</h2>
+
+        <div v-if="Object.keys(tracking).length===0" class="empty-state">
+          <i class="fa-solid fa-box-open fa-2x"></i>
+          <p>Belum ada data delivery order</p>
+        </div>
+
+        <table v-else class="tracking-table">
+          <thead>
+            <tr>
+              <th>No. DO</th><th>NIM</th><th>Nama</th><th>Paket</th><th>Ekspedisi</th><th>Tanggal Kirim</th><th>Total</th><th>Status</th><th>Aksi</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr v-for="(data, nomorDO) in tracking" :key="nomorDO">
+              <td><strong>{{ nomorDO }}</strong></td>
+              <td>{{ data.nim }}</td>
+              <td>{{ data.nama }}</td>
+              <td>{{ data.paket }}</td>
+              <td>{{ getEkspedisiName(data.ekspedisi) }}</td>
+              <td>{{ formatTanggal(data.tanggalKirim) }}</td>
+              <td>{{ formatRupiah(data.total) }}</td>
+              <td><span :class="getStatusClass(data.status)">{{ data.status }}</span></td>
+              <td>
+                <button class="btn btn-secondary btn-sm" @click="openDetailModal(nomorDO, data)">
+                  <i class="fa-solid fa-eye"></i> Detail
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Modal Detail -->
+      <div class="modal-tracking" v-if="showDetailModal">
+        <div class="modal-tracking-content">
+          <div class="modal-tracking-header">
+            <h3><i class="fa-solid fa-route"></i> Detail Perjalanan</h3>
+            <button class="btn-close-modal" @click="closeDetailModal"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <div class="do-info">
+            <div class="do-info-row"><strong>Nomor DO:</strong> {{ selectedDO.nomor }}</div>
+            <div class="do-info-row"><strong>NIM:</strong> {{ selectedDO.data.nim }}</div>
+            <div class="do-info-row"><strong>Nama:</strong> {{ selectedDO.data.nama }}</div>
+            <div class="do-info-row"><strong>Paket:</strong> {{ selectedDO.data.paket }}</div>
+            <div class="do-info-row"><strong>Ekspedisi:</strong> {{ getEkspedisiName(selectedDO.data.ekspedisi) }}</div>
+            <div class="do-info-row"><strong>Total:</strong> {{ formatRupiah(selectedDO.data.total) }}</div>
+            <div class="do-info-row"><strong>Status:</strong> <span :class="getStatusClass(selectedDO.data.status)">{{ selectedDO.data.status }}</span></div>
+          </div>
+
+          <h4 style="color:#0077ff;margin-top:20px"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Perjalanan</h4>
+          <ul class="timeline">
+            <li v-for="(p, idx) in selectedDO.data.perjalanan" :key="idx">
+              <span class="timeline-time">{{ p.waktu }}</span> — {{ p.keterangan }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Generated from ASCII -->
+    <script>
+      const footer=document.createElement("footer");
+      footer.innerHTML="<p>"+
+        String.fromCharCode(0xa9,0x20,0x32,0x30,0x32,0x35,0x20,0x2d,0x20,0x43,0x72,0x65,0x61,0x74,0x65,0x64,0x20,0x62,0x79,0x20)+
+        '<strong><a href="https://github.com/willem-gif" target="_blank">Williansyah</a></strong>'+
+        "</p>";
+      document.body.appendChild(footer);
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/dataBahanAjar.js"></script>
+    <script src="js/tracking-app.js"></script>
+  </body>
+</html>
